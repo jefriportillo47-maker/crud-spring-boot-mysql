@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Usuarios - Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .form-container {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e1e8ff;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ff;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .usuarios-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .usuario-card {
+            background: white;
+            border: 2px solid #e1e8ff;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .usuario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .usuario-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .usuario-card p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .usuario-card strong {
+            color: #333;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e8ff;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .actions {
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 0 10px;
+                border-radius: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .usuarios-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🚀 CRUD Usuarios</h1>
+        <p>Gestión completa de usuarios con Spring Boot</p>
+    </div>
+
+    <div class="content">
+        <!-- Alertas -->
+        <div id="alertContainer"></div>
+
+        <!-- Botones de Acción -->
+        <div class="section actions">
+            <button class="btn btn-primary" onclick="cargarUsuarios()">📋 Cargar Usuarios</button>
+            <button class="btn btn-secondary" onclick="probarConexion()">🔌 Probar Conexión</button>
+            <button class="btn btn-warning" onclick="limpiarFormulario()">🧹 Limpiar Formulario</button>
+        </div>
+
+        <!-- Formulario para Crear/Editar Usuario -->
+        <div class="section">
+            <h2 id="formTitle">➕ Crear Nuevo Usuario</h2>
+            <div class="form-container">
+                <form id="usuarioForm">
+                    <div class="form-group">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edad">Edad:</label>
+                        <input type="number" id="edad" name="edad" min="1" max="120" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">💾 Crear Usuario</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn" onclick="cancelarEdicion()" style="display: none;">❌ Cancelar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lista de Usuarios -->
+        <div class="section">
+            <h2>👥 Lista de Usuarios</h2>
+            <div id="loadingContainer" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Cargando usuarios...</p>
+            </div>
+            <div id="usuariosContainer" class="usuarios-grid">
+                <div class="alert alert-info">
+                    Haz clic en "Cargar Usuarios" para ver la lista de usuarios.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configuración de la API
+    const API_URL = 'http://localhost:8080/api/usuarios';
+    let usuarioEditando = null;
+
+    // Referencias al DOM
+    const form = document.getElementById('usuarioForm');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const usuariosContainer = document.getElementById('usuariosContainer');
+    const loadingContainer = document.getElementById('loadingContainer');
+    const alertContainer = document.getElementById('alertContainer');
+
+    // Event Listeners
+    form.addEventListener('submit', manejarSubmit);
+
+    // Función para mostrar alertas
+    function mostrarAlerta(mensaje, tipo = 'info') {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${tipo}`;
+        alert.textContent = mensaje;
+
+        alertContainer.innerHTML = '';
+        alertContainer.appendChild(alert);
+
+        setTimeout(() => {
+            alert.remove();
+        }, 5000);
+    }
+
+    // Función para probar la conexión
+    async function probarConexion() {
+        try {
+            mostrarAlerta('Probando conexión...', 'info');
+            const response = await fetch(`${API_URL}/hola`);
+
+            if (response.ok) {
+                const mensaje = await response.text();
+                mostrarAlerta(`✅ Conexión exitosa: ${mensaje}`, 'success');
+            } else {
+                mostrarAlerta('❌ Error en la conexión con el servidor', 'error');
+            }
+        } catch (error) {
+            mostrarAlerta('❌ No se pudo conectar al servidor. Verifica que Spring Boot esté corriendo en puerto 8080', 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Función para cargar usuarios
+    async function cargarUsuarios() {
+        loadingContainer.classList.remove('hidden');
+        usuariosContainer.innerHTML = '';
+
+        try {
+            const response = await fetch(API_URL);
+
+            if (response.ok) {
+                const usuarios = await response.json();
+                mostrarUsuarios(usuarios);
+                mostrarAlerta(`✅ Se cargaron ${usuarios.length} usuarios`, 'success');
+            } else {
+                throw new Error('Error al cargar usuarios');
+            }
+        } catch (error) {
+            mostrarAlerta('❌ Error al cargar usuarios. Verifica la conexión con el servidor.', 'error');
+            usuariosContainer.innerHTML = '<div class="alert alert-error">Error al cargar usuarios</div>';
+            console.error('Error:', error);
+        } finally {
+            loadingContainer.classList.add('hidden');
+        }
+    }
+
+    // Función para mostrar usuarios en cards
+    function mostrarUsuarios(usuarios) {
+        if (usuarios.length === 0) {
+            usuariosContainer.innerHTML = '<div class="alert alert-info">No hay usuarios registrados</div>';
+            return;
+        }
+
+        usuariosContainer.innerHTML = usuarios.map(usuario => `
+            <div class="usuario-card">
+                <h3>${usuario.nombre}</h3>
+                <p><strong>ID:</strong> ${usuario.id}</p>
+                <p><strong>Email:</strong> ${usuario.email}</p>
+                <p><strong>Edad:</strong> ${usuario.edad} años</p>
+                <div class="card-actions">
+                    <button class="btn btn-warning" onclick="editarUsuario(${usuario.id})">✏️ Editar</button>
+                    <button class="btn btn-danger" onclick="eliminarUsuario(${usuario.id})">🗑️ Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Función para manejar el submit del formulario
+    async function manejarSubmit(e) {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+        const usuario = {
+            nombre: formData.get('nombre').trim(),
+            email: formData.get('email').trim(),
+            edad: parseInt(formData.get('edad'))
+        };
+
+        // Validaciones
+        if (!usuario.nombre || !usuario.email || !usuario.edad) {
+            mostrarAlerta('❌ Todos los campos son obligatorios', 'error');
+            return;
+        }
+
+        if (usuario.edad < 1 || usuario.edad > 120) {
+            mostrarAlerta('❌ La edad debe estar entre 1 y 120 años', 'error');
+            return;
+        }
+
+        try {
+            let response;
+            let mensaje;
+
+            if (usuarioEditando) {
+                // Actualizar usuario existente
+                response = await fetch(`${API_URL}/${usuarioEditando}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(usuario)
+                });
+                mensaje = 'Usuario actualizado exitosamente';
+            } else {
+                // Crear nuevo usuario
+                response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(usuario)
+                });
+                mensaje = 'Usuario creado exitosamente';
+            }
+
+            if (response.ok) {
+                mostrarAlerta(`✅ ${mensaje}`, 'success');
+                limpiarFormulario();
+                cargarUsuarios();
+            } else {
+                const errorText = await response.text();
+                mostrarAlerta(`❌ Error: ${errorText}`, 'error');
+            }
+        } catch (error) {
+            mostrarAlerta('❌ Error de conexión. Verifica que el servidor esté corriendo.', 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Función para editar usuario
+    async function editarUsuario(id) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`);
+
+            if (response.ok) {
+                const usuario = await response.json();
+
+                // Llenar el formulario con los datos del usuario
+                document.getElementById('nombre').value = usuario.nombre;
+                document.getElementById('email').value = usuario.email;
+                document.getElementById('edad').value = usuario.edad;
+
+                // Cambiar el estado del formulario a edición
+                usuarioEditando = id;
+                formTitle.textContent = '✏️ Editar Usuario';
+                submitBtn.textContent = '💾 Actualizar Usuario';
+                cancelBtn.style.display = 'inline-block';
+
+                // Scroll al formulario
+                document.querySelector('.form-container').scrollIntoView({
+                    behavior: 'smooth'
+                });
+
+                mostrarAlerta(`✏️ Editando usuario: ${usuario.nombre}`, 'info');
+            } else {
+                mostrarAlerta('❌ Error al cargar datos del usuario', 'error');
+            }
+        } catch (error) {
+            mostrarAlerta('❌ Error de conexión', 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Función para eliminar usuario
+    async function eliminarUsuario(id) {
+        if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                mostrarAlerta('✅ Usuario eliminado exitosamente', 'success');
+                cargarUsuarios();
+            } else {
+                mostrarAlerta('❌ Error al eliminar usuario', 'error');
+            }
+        } catch (error) {
+            mostrarAlerta('❌ Error de conexión', 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Función para cancelar edición
+    function cancelarEdicion() {
+        usuarioEditando = null;
+        limpiarFormulario();
+    }
+
+    // Función para limpiar formulario
+    function limpiarFormulario() {
+        form.reset();
+        usuarioEditando = null;
+        formTitle.textContent = '➕ Crear Nuevo Usuario';
+        submitBtn.textContent = '💾 Crear Usuario';
+        cancelBtn.style.display = 'none';
+    }
+
+    // Cargar usuarios al iniciar la página
+    window.addEventListener('load', () => {
+        mostrarAlerta('🚀 Aplicación cargada. Asegúrate de que Spring Boot esté corriendo en puerto 8080', 'info');
+    });
+</script>
+</body>
+</html>
